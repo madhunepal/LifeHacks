@@ -1,0 +1,37 @@
+@model IEnumerable<LifeHacks.Models.HealthLog>
+
+@{
+    ViewData["Title"] = "Health";
+}
+
+<h1>Health Logs</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Log New Entry</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
+            <th>@Html.DisplayNameFor(model => model.Weight)</th>
+            <th>@Html.DisplayNameFor(model => model.WaterIntake)</th>
+            <th>@Html.DisplayNameFor(model => model.SleepHours)</th>
+            <th>@Html.DisplayNameFor(model => model.Mood)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.CreatedDate.ToLocalTime().ToString("g")</td>
+            <td>@item.Weight</td>
+            <td>@item.WaterIntake</td>
+            <td>@item.SleepHours</td>
+            <td>@Html.DisplayFor(modelItem => item.Mood)</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

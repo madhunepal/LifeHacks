@@ -1,0 +1,175 @@
+@model LifeHacks.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Dashboard</h1>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <!-- Money Spent Card -->
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3 h-100">
+                <div class="card-header">Total Money Spent</div>
+                <div class="card-body">
+                    <h5 class="card-title">@Model.TotalMoneySpent.ToString("C")</h5>
+                    <p class="card-text">Total expenses recorded.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Tasks Card -->
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3 h-100">
+                <div class="card-header">Pending Tasks</div>
+                <div class="card-body">
+                    <h5 class="card-title">@Model.PendingTasksCount</h5>
+                    <p class="card-text">Tasks waiting to be completed.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Health Card -->
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3 h-100">
+                <div class="card-header">Today's Health</div>
+                <div class="card-body">
+                    @if (Model.TodayHealth != null)
+                    {
+                        <h5 class="card-title">Mood: @Model.TodayHealth.Mood</h5>
+                        <p class="card-text">
+                            Weight: @Model.TodayHealth.Weight <br />
+                            Sleep: @Model.TodayHealth.SleepHours hrs
+                        </p>
+                    }
+                    else
+                    {
+                        <h5 class="card-title">No Data</h5>
+                        <p class="card-text">No health log for today.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities Sections -->
+    <div class="row">
+        <!-- Recent Finance -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Finance</h5>
+                    <a asp-controller="Finance" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @if (Model.RecentFinance.Any())
+                    {
+                        @foreach (var item in Model.RecentFinance)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@item.Description</span>
+                                <span class="badge bg-secondary rounded-pill">@item.Amount.ToString("C")</span>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No recent records.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Recent Food Prep -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Meals</h5>
+                    <a asp-controller="FoodPrep" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @if (Model.RecentFoodPrep.Any())
+                    {
+                        @foreach (var item in Model.RecentFoodPrep)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@item.MealName</strong>
+                                    <small class="text-muted">@item.CreatedDate.ToLocalTime().ToShortDateString()</small>
+                                </div>
+                                <small>@item.IngredientsSummary</small>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No recent meals.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent ToDo -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Pending Tasks</h5>
+                     <a asp-controller="ToDo" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                     @if (Model.RecentToDo.Any())
+                    {
+                        @foreach (var item in Model.RecentToDo)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@item.TaskName</span>
+                                @if (item.IsCompleted)
+                                {
+                                    <span class="badge bg-success">Done</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No pending tasks.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Recent Health -->
+        <div class="col-md-6 mb-4">
+             <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Health Logs</h5>
+                    <a asp-controller="Health" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @if (Model.RecentHealth.Any())
+                    {
+                        @foreach (var item in Model.RecentHealth)
+                        {
+                             <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@item.CreatedDate.ToLocalTime().ToShortDateString()</span>
+                                <span>Mood: @item.Mood</span>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted">No recent logs.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

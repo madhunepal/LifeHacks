@@ -1,0 +1,48 @@
+@model LifeHacks.Models.HealthLog
+
+@{
+    ViewData["Title"] = "Log Health";
+}
+
+<h1>Log Health</h1>
+
+<h4>HealthLog</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+             <!-- Hidden UserId for now -->
+            <input type="hidden" asp-for="UserId" value="TestUser" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Weight" class="control-label"></label>
+                <input asp-for="Weight" class="form-control" type="number" step="0.1" />
+                <span asp-validation-for="Weight" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="WaterIntake" class="control-label"></label>
+                <input asp-for="WaterIntake" class="form-control" type="number" step="0.1" />
+                <span asp-validation-for="WaterIntake" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SleepHours" class="control-label"></label>
+                <input asp-for="SleepHours" class="form-control" type="number" step="0.5" />
+                <span asp-validation-for="SleepHours" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Mood" class="control-label"></label>
+                <input asp-for="Mood" class="form-control" />
+                <span asp-validation-for="Mood" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Log" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

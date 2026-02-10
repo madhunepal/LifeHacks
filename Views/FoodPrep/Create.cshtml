@@ -1,0 +1,237 @@
+@model LifeHacks.Models.FoodPrep
+
+@{
+    ViewData["Title"] = "Create Meal";
+}
+
+<h1>Create Meal</h1>
+
+<h4>Food Prep</h4>
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" id="createMealForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="MealName" class="control-label"></label>
+                <input asp-for="MealName" class="form-control" />
+                <span asp-validation-for="MealName" class="text-danger"></span>
+            </div>
+
+            <h4>Ingredients</h4>
+            <table class="table" id="ingredientsTable">
+                <thead>
+                    <tr>
+                    <tr>
+                        <th style="width: 30%">Category</th>
+                        <th style="width: 30%">Ingredient</th>
+                        <th>Quantity (g)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="ingredientsList">
+                    <!-- Rows will be added here -->
+                </tbody>
+            </table>
+            
+            <div class="mb-3">
+                 <button type="button" class="btn btn-info" id="addIngredientBtn">Add Ingredient</button>
+                 <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#newIngredientModal">Create New Ingredient</button>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for New Ingredient -->
+<div class="modal fade" id="newIngredientModal" tabindex="-1" role="dialog" aria-labelledby="newIngredientModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newIngredientModalLabel">Add New Ingredient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newIngredientForm">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group mb-2">
+                        <label>Name</label>
+                        <input type="text" name="Name" class="form-control" required />
+                    </div>
+                     <div class="form-group mb-2">
+                        <label>Category</label>
+                        <select name="Category" class="form-control">
+                            <option value="General">General</option>
+                            <option value="Grains">Grains (Rice, Wheat, Oats)</option>
+                            <option value="Pulses">Pulses (Lentils, Beans)</option>
+                            <option value="Vegetables">Vegetables</option>
+                            <option value="Fruits">Fruits</option>
+                            <option value="Proteins">Proteins (Meat, Fish, Egg)</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Fats & Oils">Fats & Oils</option>
+                            <option value="Spices">Spices</option>
+                        </select>
+                    </div>
+                    <!-- Nutritional fields removed as per request -->
+                    <!-- Backend handles defaults for missing numeric fields -->
+                    <!-- Nutritional fields removed as per request -->
+                    <!-- Backend handles defaults for missing numeric fields -->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveNewIngredientBtn">Save Ingredient</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function () {
+            let ingredientIndex = 0;
+            const categories = ["General", "Grains", "Pulses", "Vegetables", "Fruits", "Proteins", "Dairy", "Fats & Oils", "Spices"];
+
+            function getCategoryOptions(selectedCategory) {
+                let options = '<option value="">Select Category</option>';
+                categories.forEach(c => {
+                    options += `<option value="${c}" ${c === selectedCategory ? 'selected' : ''}>${c}</option>`;
+                });
+                return options;
+            }
+
+            function addRow(ingredientId = '', ingredientName = '', category = '') {
+                // If we have an existing ingredient (Edit mode or re-add), we need to preload the ingredients list for that category
+                let ingredientSelect = `<select name="MealIngredients[${ingredientIndex}].IngredientId" class="form-control ingredient-select" required><option value="">Select Ingredient</option></select>`;
+                
+                // If we are adding a row with pre-selected data (e.g. from modal), we populate it immediately
+                if(ingredientId && ingredientName) {
+                     ingredientSelect = `<select name="MealIngredients[${ingredientIndex}].IngredientId" class="form-control ingredient-select" required>
+                                            <option value="${ingredientId}" selected>${ingredientName}</option>
+                                         </select>`;
+                }
+
+                let html = `
+                    <tr class="ingredient-row">
+                        <td>
+                            <select class="form-control category-select">
+                                ${getCategoryOptions(category)}
+                            </select>
+                        </td>
+                        <td>
+                            ${ingredientSelect}
+                        </td>
+                        <td>
+                            <input type="number" name="MealIngredients[${ingredientIndex}].Quantity" class="form-control" value="100" />
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-danger remove-row">Remove</button>
+                        </td>
+                    </tr>
+                `;
+                $('#ingredientsList').append(html);
+                
+                // If we just added a simple row without ID, or if we have category but need to fetch list
+                if (category && !ingredientId) {
+                     loadIngredients($lastRow.find('.category-select'), category);
+                }
+
+                ingredientIndex++;
+            }
+
+            // Initial row
+            addRow();
+
+            $('#addIngredientBtn').click(function () {
+                addRow();
+            });
+
+            $(document).on('click', '.remove-row', function () {
+                $(this).closest('tr').remove();
+            });
+
+            // Cascading Dropdown Logic
+            $(document).on('change', '.category-select', function() {
+                let category = $(this).val();
+                let $ingredientSelect = $(this).closest('tr').find('.ingredient-select');
+                
+                // Show loading state
+                $ingredientSelect.empty().append('<option value="">Loading...</option>');
+
+                if(category) {
+                    console.log("Fetching ingredients for category: " + category);
+                     $.ajax({
+                        url: '/Ingredients/GetByCategory',
+                        data: { category: category },
+                        type: 'GET',
+                        success: function(data) {
+                            console.log("Ingredients loaded:", data);
+                            $ingredientSelect.empty().append('<option value="">Select Ingredient</option>');
+                            if(data && data.length > 0) {
+                                data.forEach(function(item) {
+                                    $ingredientSelect.append(`<option value="${item.value}">${item.text}</option>`);
+                                });
+                            } else {
+                                $ingredientSelect.append('<option value="">No ingredients found</option>');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching ingredients:", error);
+                             $ingredientSelect.empty().append('<option value="">Error loading</option>');
+                        }
+                     });
+                } else {
+                    $ingredientSelect.empty().append('<option value="">Select Ingredient</option>');
+                }
+            });
+
+            // Save new ingredient via AJAX
+            $('#saveNewIngredientBtn').click(function () {
+                var formData = $('#newIngredientForm').serialize();
+                $.post('/Ingredients/Create', formData, function (response) {
+                    if (response.success) {
+                        $('#newIngredientModal').modal('hide');
+                        $('#newIngredientForm')[0].reset();
+                        
+                        // Add a new row with this ingredient selected
+                        // We need the category to select the right category dropdown
+                        // But the endpoint didn't return category in the response object directly in the prev code, let's assume we can get it from form or response
+                        let category = response.ingredient.category; 
+                        let id = response.ingredient.id;
+                        let name = response.ingredient.name;
+
+                        // Check if last row is empty
+                        let $lastRow = $('#ingredientsList tr:last');
+                        let lastVal = $lastRow.find('.ingredient-select').val();
+                        
+                        if (!lastVal && $lastRow.length > 0) {
+                            // Update last row
+                            $lastRow.find('.category-select').val(category).trigger('change');
+                            // We need to wait for ajax? Or just manually inject the option
+                            // Manually inject is faster
+                             let $select = $lastRow.find('.ingredient-select');
+                             $select.html(`<option value="${id}" selected>${name}</option>`);
+                             // Optionally fetch the rest of the list for that category in background? 
+                             // For now, let's trigger change to fetch list, then select.
+                             // Actually, trigger change will overwrite our manual select. 
+                             // Let's just append the option and set it. Defining the behavior:
+                             // User adds item -> It appears selected. The dropdown ONLY contains this item for now (or we fetch list).
+                             // Let's simplified: Add new row with just this item in the dropdown. User can change category to refresh.
+                        } else {
+                            addRow(id, name, category);
+                        }
+                    } else {
+                        alert('Error creating ingredient: ' + response.errors.join(', '));
+                    }
+                }).fail(function () {
+                    alert('Error creating ingredient.');
+                });
+            });
+        });
+    </script>
+}

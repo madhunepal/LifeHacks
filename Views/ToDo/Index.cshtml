@@ -1,0 +1,59 @@
+@model IEnumerable<LifeHacks.Models.ToDoItem>
+
+@{
+    ViewData["Title"] = "ToDo List";
+}
+
+<h1>ToDo List</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add New Task</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.TaskName)</th>
+            <th>@Html.DisplayNameFor(model => model.Priority)</th>
+            <th>@Html.DisplayNameFor(model => model.Deadline)</th>
+            <th>@Html.DisplayNameFor(model => model.IsCompleted)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @if (item.IsCompleted)
+                {
+                    <del>@Html.DisplayFor(modelItem => item.TaskName)</del>
+                }
+                else
+                {
+                    @Html.DisplayFor(modelItem => item.TaskName)
+                }
+            </td>
+            <td>
+                @if(item.Priority == LifeHacks.Models.PriorityLevel.High)
+                {
+                     <span class="badge bg-danger">High</span>
+                }
+                else if (item.Priority == LifeHacks.Models.PriorityLevel.Medium)
+                {
+                     <span class="badge bg-warning text-dark">Medium</span>
+                }
+                else
+                {
+                     <span class="badge bg-info text-dark">Low</span>
+                }
+            </td>
+            <td>@(item.Deadline.HasValue ? item.Deadline.Value.ToLocalTime().ToString("g") : "-")</td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsCompleted)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
